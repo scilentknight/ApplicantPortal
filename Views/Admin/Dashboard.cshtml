@@ -1,0 +1,84 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["ActiveMenu"] = "Dashboard";
+    int total = ViewBag.Total ?? 0;
+    int pending = ViewBag.Pending ?? 0;
+    int accepted = ViewBag.Accepted ?? 0;
+    int rejected = ViewBag.Rejected ?? 0;
+}
+
+<style>
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .stat-card {
+        background: #fff;
+        border: 1px solid #d8dee8;
+        border-radius: 10px;
+        padding: 1.15rem 1.2rem;
+        box-shadow: 0 1px 3px rgba(15, 28, 51, 0.06);
+    }
+
+    .stat-card .label {
+        margin: 0;
+        color: #64748b;
+        font-size: 0.88rem;
+        font-weight: 600;
+    }
+
+    .stat-card .value {
+        margin: 0.45rem 0 0;
+        font-size: 1.85rem;
+        font-weight: 700;
+        color: #1a2b4a;
+        line-height: 1.1;
+    }
+
+    .stat-card.pending .value { color: #b78105; }
+    .stat-card.accepted .value { color: #1e7a46; }
+    .stat-card.rejected .value { color: #c0392b; }
+
+    .dash-note {
+        margin-top: 1.25rem;
+        background: #fff;
+        border: 1px solid #d8dee8;
+        border-radius: 10px;
+        padding: 1.15rem 1.25rem;
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    @@media (max-width: 900px) {
+        .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @@media (max-width: 520px) {
+        .stat-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <p class="label">Total Applications</p>
+        <p class="value">@total</p>
+    </div>
+    <div class="stat-card pending">
+        <p class="label">Pending</p>
+        <p class="value">@pending</p>
+    </div>
+    <div class="stat-card accepted">
+        <p class="label">Accepted</p>
+        <p class="value">@accepted</p>
+    </div>
+    <div class="stat-card rejected">
+        <p class="label">Rejected</p>
+        <p class="value">@rejected</p>
+    </div>
+</div>
+
+<div class="dash-note">
+    Use the <strong>Applications</strong> menu to review submissions, view documents, and accept or reject applications.
+</div>

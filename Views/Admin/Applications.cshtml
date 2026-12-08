@@ -1,0 +1,431 @@
+@model List<Applicant>
+@{
+    ViewData["Title"] = "Applications";
+    ViewData["ActiveMenu"] = "Applications";
+}
+
+<style>
+    .table-card {
+        background: #fff;
+        border: 1px solid #d8dee8;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(15, 28, 51, 0.06);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table.apps {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 860px;
+    }
+
+    table.apps th,
+    table.apps td {
+        padding: 0.8rem 0.9rem;
+        border-bottom: 1px solid #e8edf4;
+        text-align: left;
+        font-size: 0.9rem;
+        vertical-align: middle;
+    }
+
+    table.apps th {
+        background: #f4f6f9;
+        color: #1a2b4a;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    table.apps tr:last-child td { border-bottom: none; }
+
+    .status-pill {
+        display: inline-block;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        border: 1px solid transparent;
+    }
+
+    .status-pending { background: #fff7e6; color: #b78105; border-color: #f0d7a0; }
+    .status-accepted { background: #e8f5ee; color: #1e7a46; border-color: #b7e0c7; }
+    .status-rejected { background: #fdf2f2; color: #c0392b; border-color: #f0c4c0; }
+
+    .action-group {
+        display: inline-flex;
+        gap: 0.35rem;
+        align-items: center;
+    }
+
+    .action-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid #d8dee8;
+        background: #fff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #1a2b4a;
+        padding: 0;
+    }
+
+    .action-btn:hover { background: #f4f6f9; }
+    .action-btn.accept { color: #1e7a46; border-color: #b7e0c7; }
+    .action-btn.accept:hover { background: #e8f5ee; }
+    .action-btn.reject { color: #c0392b; border-color: #f0c4c0; }
+    .action-btn.reject:hover { background: #fdf2f2; }
+    .action-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .empty-state {
+        padding: 2rem;
+        text-align: center;
+        color: #64748b;
+    }
+
+    html.modal-open, body.modal-open {
+        overflow: hidden !important;
+    }
+
+    .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .modal.is-open { display: flex; }
+
+    .modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 28, 51, 0.55);
+    }
+
+    .modal-dialog {
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        border-radius: 10px;
+        width: min(820px, 100%);
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 12px 40px rgba(15, 28, 51, 0.25);
+    }
+
+    .modal-dialog.sm { width: min(480px, 100%); }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.9rem 1.1rem;
+        border-bottom: 1px solid #e8edf4;
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        font-size: 1.05rem;
+        color: #1a2b4a;
+    }
+
+    .modal-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid #d8dee8;
+        background: #fff;
+        cursor: pointer;
+        font-size: 1.2rem;
+        line-height: 1;
+    }
+
+    .modal-body {
+        padding: 1.1rem;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        max-height: calc(90vh - 64px);
+    }
+
+    .modal-footer {
+        padding: 0.85rem 1.1rem;
+        border-top: 1px solid #e8edf4;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.6rem;
+    }
+
+    .btn-danger {
+        background: #c0392b;
+        color: #fff;
+        border: 2px solid #c0392b;
+        border-radius: 8px;
+        padding: 0.55rem 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .btn-ghost {
+        background: #fff;
+        color: #1a2b4a;
+        border: 1px solid #d8dee8;
+        border-radius: 8px;
+        padding: 0.55rem 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    textarea.reject-reason {
+        width: 100%;
+        min-height: 110px;
+        padding: 0.7rem 0.8rem;
+        border: 1px solid #d8dee8;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        resize: vertical;
+    }
+
+    .field-error {
+        color: #c0392b;
+        font-size: 0.85rem;
+        margin-top: 0.35rem;
+        display: none;
+    }
+</style>
+
+<div class="table-card">
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="empty-state">No applications submitted yet.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="apps">
+                <thead>
+                    <tr>
+                        <th>S.N</th>
+                        <th>Applicant Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Application Number</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @for (var i = 0; i < Model.Count; i++)
+                {
+                    var app = Model[i];
+                    var statusClass = app.Status switch
+                    {
+                        ApplicationStatus.Accepted => "status-accepted",
+                        ApplicationStatus.Rejected => "status-rejected",
+                        _ => "status-pending"
+                    };
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td>@app.FullName</td>
+                        <td>@app.Email</td>
+                        <td>@app.ContactNumber</td>
+                        <td><code>@app.ApplicationNumber</code></td>
+                        <td><span class="status-pill @statusClass">@app.Status</span></td>
+                        <td>
+                            <div class="action-group">
+                                <button type="button" class="action-btn" title="View details"
+                                        data-view-id="@app.Id" aria-label="View details">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                                        <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                                    </svg>
+                                </button>
+
+                                <form asp-action="Accept" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@app.Id" />
+                                    <button type="submit" class="action-btn accept" title="Accept"
+                                            @(app.Status == ApplicationStatus.Accepted ? "disabled" : null)
+                                            onclick="return confirm('Accept this application?');"
+                                            aria-label="Accept application">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                            <path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </button>
+                                </form>
+
+                                <button type="button" class="action-btn reject" title="Reject"
+                                        data-reject-id="@app.Id"
+                                        @(app.Status == ApplicationStatus.Rejected ? "disabled" : null)
+                                        aria-label="Reject application">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="modal" id="detailsModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-details></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
+        <div class="modal-header">
+            <h3 id="detailsTitle">Application Details</h3>
+            <button type="button" class="modal-close" data-close-details aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body" id="detailsBody">
+            <p style="color:#64748b;margin:0;">Loading...</p>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="rejectModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-reject></div>
+    <div class="modal-dialog sm" role="dialog" aria-modal="true" aria-labelledby="rejectTitle">
+        <form asp-action="Reject" method="post" id="rejectForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" id="rejectId" />
+            <div class="modal-header">
+                <h3 id="rejectTitle">Reject Application</h3>
+                <button type="button" class="modal-close" data-close-reject aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <label for="rejectReason" style="display:block;font-weight:600;margin-bottom:0.4rem;">
+                    Reason for rejection <span style="color:#c0392b;">*</span>
+                </label>
+                <textarea class="reject-reason" id="rejectReason" name="Reason" maxlength="1000"
+                          placeholder="Explain what the applicant should fix before resubmitting..."></textarea>
+                <div class="field-error" id="rejectError">Please enter a rejection reason (at least 5 characters).</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-ghost" data-close-reject>Cancel</button>
+                <button type="submit" class="btn-danger">Reject Application</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    (function () {
+        var detailsModal = document.getElementById('detailsModal');
+        var detailsBody = document.getElementById('detailsBody');
+        var rejectModal = document.getElementById('rejectModal');
+        var rejectId = document.getElementById('rejectId');
+        var rejectReason = document.getElementById('rejectReason');
+        var rejectError = document.getElementById('rejectError');
+        var rejectForm = document.getElementById('rejectForm');
+
+        function lockScroll() {
+            document.body.classList.add('modal-open');
+            document.documentElement.classList.add('modal-open');
+        }
+
+        function unlockScroll() {
+            if (!detailsModal.classList.contains('is-open') && !rejectModal.classList.contains('is-open')) {
+                document.body.classList.remove('modal-open');
+                document.documentElement.classList.remove('modal-open');
+            }
+        }
+
+        function openDetails(id) {
+            detailsBody.innerHTML = '<p style="color:#64748b;margin:0;">Loading...</p>';
+            detailsModal.classList.add('is-open');
+            detailsModal.setAttribute('aria-hidden', 'false');
+            lockScroll();
+
+            fetch('@Url.Action("ApplicationDetails", "Admin")?id=' + encodeURIComponent(id), {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function (res) {
+                if (!res.ok) throw new Error('Failed');
+                return res.text();
+            })
+            .then(function (html) {
+                detailsBody.innerHTML = html;
+                detailsBody.scrollTop = 0;
+            })
+            .catch(function () {
+                detailsBody.innerHTML = '<p style="color:#c0392b;">Unable to load application details.</p>';
+            });
+        }
+
+        function closeDetails() {
+            detailsModal.classList.remove('is-open');
+            detailsModal.setAttribute('aria-hidden', 'true');
+            unlockScroll();
+        }
+
+        function openReject(id) {
+            rejectId.value = id;
+            rejectReason.value = '';
+            rejectError.style.display = 'none';
+            rejectModal.classList.add('is-open');
+            rejectModal.setAttribute('aria-hidden', 'false');
+            lockScroll();
+            setTimeout(function () { rejectReason.focus(); }, 50);
+        }
+
+        function closeReject() {
+            rejectModal.classList.remove('is-open');
+            rejectModal.setAttribute('aria-hidden', 'true');
+            unlockScroll();
+        }
+
+        document.querySelectorAll('[data-view-id]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                openDetails(btn.getAttribute('data-view-id'));
+            });
+        });
+
+        document.querySelectorAll('[data-reject-id]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (btn.disabled) return;
+                openReject(btn.getAttribute('data-reject-id'));
+            });
+        });
+
+        detailsModal.querySelectorAll('[data-close-details]').forEach(function (el) {
+            el.addEventListener('click', closeDetails);
+        });
+
+        rejectModal.querySelectorAll('[data-close-reject]').forEach(function (el) {
+            el.addEventListener('click', closeReject);
+        });
+
+        rejectForm.addEventListener('submit', function (e) {
+            var reason = (rejectReason.value || '').trim();
+            if (reason.length < 5) {
+                e.preventDefault();
+                rejectError.style.display = 'block';
+                rejectReason.focus();
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            if (rejectModal.classList.contains('is-open')) closeReject();
+            else if (detailsModal.classList.contains('is-open')) closeDetails();
+        });
+    })();
+</script>
+}

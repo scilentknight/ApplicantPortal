@@ -1,0 +1,1633 @@
+@model ApplicantApplicationViewModel
+@{
+    ViewData["Title"] = "Apply";
+}
+
+<style>
+    .apply-wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 3rem;
+    }
+
+    .page-header {
+        position: relative;
+        margin-bottom: 1.75rem;
+        text-align: center;
+        padding: 0 7.5rem;
+    }
+
+    .page-header h1 {
+        margin: 0 0 0.4rem;
+        font-size: 1.75rem;
+        color: #1a2b4a;
+        font-weight: 700;
+    }
+
+    .page-header p {
+        margin: 0;
+        color: #64748b;
+    }
+
+    .page-header-back {
+        position: absolute;
+        top: 0.35rem;
+        right: 0;
+        white-space: nowrap;
+    }
+
+    .form-card {
+        background: #fff;
+        border: 1px solid #d8dee8;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(15, 28, 51, 0.08);
+        padding: 1.75rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .form-card h2 {
+        margin: 0 0 1.25rem;
+        font-size: 1.15rem;
+        color: #1a2b4a;
+        font-weight: 700;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #e8edf4;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #1e293b;
+        margin-bottom: 0.35rem;
+    }
+
+    .required-mark {
+        color: #c0392b;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    textarea {
+        width: 100%;
+        padding: 0.6rem 0.75rem;
+        border: 1px solid #d8dee8;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-family: inherit;
+        color: #1e293b;
+        background: #fff;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    textarea:focus {
+        outline: none;
+        border-color: #2563a8;
+        box-shadow: 0 0 0 3px rgba(37, 99, 168, 0.15);
+    }
+
+    textarea {
+        min-height: 80px;
+        resize: vertical;
+    }
+
+    .checkbox-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        margin: 0.25rem 0 1rem;
+        padding: 0.75rem 0.9rem;
+        background: #f4f6f9;
+        border-radius: 8px;
+        border: 1px solid #e8edf4;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+        margin-top: 0.2rem;
+        width: 1.05rem;
+        height: 1.05rem;
+        accent-color: #1a2b4a;
+        flex-shrink: 0;
+    }
+
+    .checkbox-row label {
+        margin: 0;
+        font-weight: 500;
+        font-size: 0.92rem;
+        cursor: pointer;
+    }
+
+    .file-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .file-hint {
+        font-size: 0.82rem;
+        color: #64748b;
+        margin: 0.3rem 0 0.85rem;
+    }
+
+    input[type="file"] {
+        display: block;
+        width: 100%;
+        font-size: 0.9rem;
+        padding: 0.55rem;
+        border: 1px dashed #b8c4d6;
+        border-radius: 8px;
+        background: #f8fafc;
+        cursor: pointer;
+    }
+
+    .preview-box {
+        position: relative;
+        display: inline-block;
+        margin-top: 0.75rem;
+        border: 1px solid #d8dee8;
+        border-radius: 8px;
+        background: #f8fafc;
+        padding: 0.5rem;
+        max-width: 220px;
+    }
+
+    .preview-box[hidden] {
+        display: none !important;
+    }
+
+    .preview-box img {
+        display: block;
+        max-width: 200px;
+        max-height: 160px;
+        width: auto;
+        height: auto;
+        border-radius: 4px;
+        object-fit: contain;
+    }
+
+    .preview-pdf {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 140px;
+        min-height: 90px;
+        padding: 0.75rem;
+        color: #1a2b4a;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-align: center;
+        word-break: break-word;
+    }
+
+    .preview-remove {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        z-index: 5;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 1px solid #d8dee8;
+        background: #fff;
+        color: #c0392b;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        box-shadow: 0 1px 3px rgba(15, 28, 51, 0.18);
+    }
+
+    .preview-remove:hover {
+        background: #c0392b;
+        color: #fff;
+        border-color: #c0392b;
+    }
+
+    .support-preview-remove {
+        top: 4px;
+        right: 4px;
+    }
+
+    .field-validation-error,
+    .validation-summary-errors,
+    span.field-validation-error {
+        color: #c0392b;
+        font-size: 0.85rem;
+        display: block;
+        margin-top: 0.3rem;
+    }
+
+    .validation-summary-errors {
+        background: #fdf2f2;
+        border: 1px solid #f0c4c0;
+        border-radius: 8px;
+        padding: 0.9rem 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .validation-summary-errors ul {
+        margin: 0;
+        padding-left: 1.2rem;
+    }
+
+    .input-validation-error {
+        border-color: #c0392b !important;
+    }
+
+    .form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+    }
+
+    .back-link {
+        color: #64748b;
+        font-size: 0.95rem;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    .back-link:hover {
+        color: #1a2b4a;
+        text-decoration: underline;
+    }
+
+    .btn-reset {
+        background: #fff;
+        color: #1a2b4a;
+        border: 2px solid #1a2b4a;
+        border-radius: 8px;
+        padding: 0.7rem 1.4rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        line-height: 1.3;
+        transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-reset:hover {
+        background: #1a2b4a;
+        color: #fff;
+    }
+
+    .btn-reset:active {
+        transform: scale(0.96);
+    }
+
+    .btn-reset.is-clicked {
+        animation: resetClickPulse 0.45s ease;
+    }
+
+    @@keyframes resetClickPulse {
+        0% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(26, 43, 74, 0.35);
+        }
+        40% {
+            transform: scale(0.94);
+            box-shadow: 0 0 0 6px rgba(26, 43, 74, 0.12);
+            background: #1a2b4a;
+            color: #fff;
+        }
+        100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(26, 43, 74, 0);
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .page-header {
+            padding: 2.1rem 0 0;
+        }
+
+        .page-header-back {
+            top: 0;
+            right: 0;
+        }
+    }
+
+    .support-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.85rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-add {
+        background: #fff;
+        color: #1a2b4a;
+        border: 1px solid #1a2b4a;
+        padding: 0.45rem 0.85rem;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .btn-add:hover {
+        background: #1a2b4a;
+        color: #fff;
+    }
+
+    .support-table-wrap {
+        overflow-x: auto;
+    }
+
+    .support-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 720px;
+    }
+
+    .support-table th,
+    .support-table td {
+        border: 1px solid #d8dee8;
+        padding: 0.65rem;
+        vertical-align: top;
+        text-align: left;
+    }
+
+    .support-table th {
+        background: #f4f6f9;
+        color: #1a2b4a;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    .support-table td input[type="text"],
+    .support-table td input[type="file"] {
+        margin: 0;
+    }
+
+    .support-table td.preview-cell {
+        overflow: visible;
+        padding-top: 0.85rem;
+        padding-right: 0.85rem;
+    }
+
+    .support-table .preview-box {
+        max-width: 120px;
+        margin-top: 0;
+        overflow: visible;
+    }
+
+    .support-table .preview-box img {
+        max-width: 100px;
+        max-height: 80px;
+    }
+
+    .action-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        align-items: center;
+    }
+
+    .btn-row-view {
+        background: #fff;
+        color: #1a2b4a;
+        border: 1px solid #b8c4d6;
+        border-radius: 8px;
+        padding: 0.35rem 0.55rem;
+        font-size: 0.95rem;
+        line-height: 1;
+        cursor: pointer;
+        font-family: inherit;
+        min-width: 2.1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-row-view svg {
+        display: block;
+    }
+
+    .btn-row-view:hover {
+        background: #1a2b4a;
+        color: #fff;
+        border-color: #1a2b4a;
+    }
+
+    .btn-row-view:disabled,
+    .btn-row-view[hidden] {
+        display: none !important;
+    }
+
+    html.modal-open,
+    body.modal-open {
+        overflow: hidden !important;
+        touch-action: none;
+    }
+
+    .btn-row-remove {
+        background: #fff;
+        color: #c0392b;
+        border: 1px solid #e0b4af;
+        border-radius: 8px;
+        padding: 0.4rem 0.7rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .btn-row-remove:hover {
+        background: #c0392b;
+        color: #fff;
+        border-color: #c0392b;
+    }
+
+    .support-empty {
+        color: #64748b;
+        font-size: 0.9rem;
+        margin: 0.25rem 0 0;
+    }
+
+    .preview-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .preview-modal.is-open {
+        display: flex;
+        overscroll-behavior: contain;
+    }
+
+    .preview-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 28, 51, 0.55);
+    }
+
+    .preview-modal-dialog {
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 12px 40px rgba(15, 28, 51, 0.25);
+        width: min(860px, 100%);
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .preview-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.9rem 1.1rem;
+        border-bottom: 1px solid #e8edf4;
+    }
+
+    .preview-modal-header h3 {
+        margin: 0;
+        font-size: 1.05rem;
+        color: #1a2b4a;
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .preview-modal-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid #d8dee8;
+        background: #fff;
+        color: #1e293b;
+        font-size: 1.2rem;
+        line-height: 1;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .preview-modal-close:hover {
+        background: #f4f6f9;
+    }
+
+    .preview-modal-body {
+        padding: 1rem;
+        overflow-x: hidden;
+        overflow-y: auto;
+        background: #f4f6f9;
+        text-align: center;
+        min-height: 220px;
+        max-height: calc(90vh - 64px);
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+    }
+
+    .preview-modal-body img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 6px;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(15, 28, 51, 0.1);
+    }
+
+    .pdf-scroll-frame {
+        width: 100%;
+        height: min(75vh, 820px);
+        overflow: auto;
+        border: 1px solid #d8dee8;
+        border-radius: 6px;
+        background: #fff;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+    }
+
+    .pdf-scroll-frame embed,
+    .pdf-scroll-frame iframe,
+    .pdf-scroll-frame object {
+        width: 100%;
+        min-height: 75vh;
+        height: 1400px;
+        border: 0;
+        display: block;
+        background: #fff;
+    }
+
+    .preview-modal-empty {
+        color: #64748b;
+        margin: 2rem 0;
+    }
+
+    .citizenship-preview-actions {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .citizenship-preview-actions .preview-box {
+        margin-top: 0;
+    }
+
+    .fetched-doc-box {
+        margin-top: 0.75rem;
+        padding: 0.75rem 0.85rem;
+        border: 1px solid #cfe0d4;
+        background: #f3faf6;
+        border-radius: 8px;
+    }
+
+    .fetched-doc-box[hidden] {
+        display: none !important;
+    }
+
+    .fetched-doc-box .fetched-label {
+        margin: 0 0 0.55rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #1e7a46;
+    }
+
+    .fetched-doc-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .fetched-thumb {
+        width: 96px;
+        height: 72px;
+        object-fit: contain;
+        border: 1px solid #d8dee8;
+        border-radius: 6px;
+        background: #fff;
+        padding: 0.25rem;
+    }
+
+    .fetched-pdf-label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 96px;
+        min-height: 72px;
+        padding: 0.5rem;
+        border: 1px solid #d8dee8;
+        border-radius: 6px;
+        background: #fff;
+        color: #1a2b4a;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .fetched-support-list {
+        list-style: none;
+        margin: 0.85rem 0 0;
+        padding: 0;
+        display: grid;
+        gap: 0.55rem;
+    }
+
+    .fetched-support-list[hidden] {
+        display: none !important;
+    }
+
+    .fetched-support-list li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.65rem 0.8rem;
+        border: 1px solid #cfe0d4;
+        background: #f3faf6;
+        border-radius: 8px;
+        font-size: 0.9rem;
+    }
+
+    .fetched-support-list .name {
+        color: #1e293b;
+        font-weight: 600;
+        word-break: break-word;
+    }
+
+    .btn-view-fetched {
+        background: #fff;
+        color: #1a2b4a;
+        border: 1px solid #b8c4d6;
+        border-radius: 8px;
+        padding: 0.35rem 0.7rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        white-space: nowrap;
+    }
+
+    .btn-view-fetched:hover {
+        background: #1a2b4a;
+        color: #fff;
+        border-color: #1a2b4a;
+    }
+
+    @@media (max-width: 640px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .form-card {
+            padding: 1.25rem;
+        }
+    }
+</style>
+
+<div class="apply-wrap">
+    <div class="page-header">
+        <a class="back-link page-header-back" asp-controller="Home" asp-action="Index">Back to Home</a>
+        <h1>Application Form</h1>
+        <p>Complete all sections below. Fields marked with <span class="required-mark">*</span> are required.</p>
+    </div>
+
+    <form asp-action="Apply" method="post" enctype="multipart/form-data" id="applicationForm" novalidate>
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div class="form-card" id="previousAppCard">
+            <h2>Existing Application</h2>
+            <div class="checkbox-row">
+                <input asp-for="HasPreviousApplicationId" type="checkbox" id="HasPreviousApplicationId" />
+                <label asp-for="HasPreviousApplicationId">Already have Application Id?</label>
+            </div>
+
+            <div id="previousAppFields" @(Model.HasPreviousApplicationId ? null : "hidden")>
+                <div class="form-row" style="align-items:end;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label asp-for="PreviousApplicationNumber">Previous Application ID</label>
+                        <input asp-for="PreviousApplicationNumber" type="text" id="PreviousApplicationNumber"
+                               maxlength="12" inputmode="numeric" placeholder="e.g. 202612085265" />
+                        <span asp-validation-for="PreviousApplicationNumber"></span>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <button type="button" class="btn btn-outline" id="fetchApplicationBtn">Fetch Data</button>
+                    </div>
+                </div>
+                <p class="file-hint" id="fetchStatus" style="margin-top:0.75rem;"></p>
+                <input type="hidden" name="KeepExistingDocuments" id="KeepExistingDocuments"
+                       value="@(Model.KeepExistingDocuments ? "true" : "false")" />
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h2>Personal Information</h2>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="FirstName">Applicant First Name <span class="required-mark">*</span></label>
+                    <input asp-for="FirstName" type="text" autocomplete="given-name" />
+                    <span asp-validation-for="FirstName"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="LastName">Applicant Last Name <span class="required-mark">*</span></label>
+                    <input asp-for="LastName" type="text" autocomplete="family-name" />
+                    <span asp-validation-for="LastName"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Email">Email Address <span class="required-mark">*</span></label>
+                    <input asp-for="Email" type="email" autocomplete="email" />
+                    <span asp-validation-for="Email"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ContactNumber">Contact Number <span class="required-mark">*</span></label>
+                    <input asp-for="ContactNumber" type="tel" autocomplete="tel" />
+                    <span asp-validation-for="ContactNumber"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="TemporaryAddress">Temporary Address <span class="required-mark">*</span></label>
+                <textarea asp-for="TemporaryAddress" id="TemporaryAddress" rows="3"></textarea>
+                <span asp-validation-for="TemporaryAddress"></span>
+            </div>
+
+            <div class="checkbox-row">
+                <input asp-for="SameAsTemporaryAddress" type="checkbox" id="SameAsTemporaryAddress" />
+                <label asp-for="SameAsTemporaryAddress">Permanent address is the same as temporary address.</label>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PermanentAddress">Permanent Address <span class="required-mark">*</span></label>
+                <textarea asp-for="PermanentAddress" id="PermanentAddress" rows="3"></textarea>
+                <span asp-validation-for="PermanentAddress"></span>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h2>Citizenship Information</h2>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="CitizenshipNumber">Citizenship Number <span class="required-mark">*</span></label>
+                    <input asp-for="CitizenshipNumber" type="text" />
+                    <span asp-validation-for="CitizenshipNumber"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="CitizenshipIssuedDate">Citizenship Issued Date <span class="required-mark">*</span></label>
+                    <input asp-for="CitizenshipIssuedDate" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="CitizenshipIssuedDate"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="IssuedDistrict">Issued District <span class="required-mark">*</span></label>
+                <input asp-for="IssuedDistrict" type="text" />
+                <span asp-validation-for="IssuedDistrict"></span>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h2>Citizenship Document Upload</h2>
+            <p class="file-hint">Accepted formats: JPG, JPEG, PNG, PDF. Maximum size: 5 MB per file.</p>
+
+            <p class="file-hint" id="existingDocsNote" @(Model.KeepExistingDocuments ? null : "hidden")>
+                Previous citizenship documents are already on file. Upload new files only if you need to replace them.
+                Supporting documents you add below will be attached to this application.
+            </p>
+
+            <div class="file-group">
+                <label asp-for="CitizenshipFrontImage">Citizenship Front Image <span class="required-mark" id="frontRequiredMark">*</span></label>
+                <div class="fetched-doc-box" id="fetchedFrontBox" hidden>
+                    <p class="fetched-label">Existing document on file</p>
+                    <div class="fetched-doc-row">
+                        <img class="fetched-thumb" id="fetchedFrontImg" alt="Existing front document" hidden />
+                        <div class="fetched-pdf-label" id="fetchedFrontPdf" hidden>PDF on file</div>
+                        <button type="button" class="btn-view-fetched" id="fetchedFrontViewBtn"
+                                data-doc-type="front" data-preview-title="Citizenship Front Image">View</button>
+                    </div>
+                </div>
+                <input asp-for="CitizenshipFrontImage" type="file" id="CitizenshipFrontImage"
+                       accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                       data-preview-target="frontPreview" />
+                <div class="citizenship-preview-actions">
+                    <div class="preview-box" id="frontPreview" hidden>
+                        <button type="button" class="preview-remove" data-clear-input="CitizenshipFrontImage" data-view-btn="frontViewBtn" aria-label="Remove front image">&times;</button>
+                        <img id="frontPreviewImg" alt="Front preview" hidden />
+                        <div class="preview-pdf" id="frontPreviewPdf" hidden></div>
+                    </div>
+                    <button type="button" class="btn-row-view" id="frontViewBtn" hidden title="View preview" aria-label="View front document preview"
+                            data-file-input="CitizenshipFrontImage" data-preview-title="Citizenship Front Image">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    </button>
+                </div>
+                <span asp-validation-for="CitizenshipFrontImage"></span>
+            </div>
+
+            <div class="file-group">
+                <label asp-for="CitizenshipBackImage">Citizenship Back Image <span class="required-mark" id="backRequiredMark">*</span></label>
+                <div class="fetched-doc-box" id="fetchedBackBox" hidden>
+                    <p class="fetched-label">Existing document on file</p>
+                    <div class="fetched-doc-row">
+                        <img class="fetched-thumb" id="fetchedBackImg" alt="Existing back document" hidden />
+                        <div class="fetched-pdf-label" id="fetchedBackPdf" hidden>PDF on file</div>
+                        <button type="button" class="btn-view-fetched" id="fetchedBackViewBtn"
+                                data-doc-type="back" data-preview-title="Citizenship Back Image">View</button>
+                    </div>
+                </div>
+                <input asp-for="CitizenshipBackImage" type="file" id="CitizenshipBackImage"
+                       accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                       data-preview-target="backPreview" />
+                <div class="citizenship-preview-actions">
+                    <div class="preview-box" id="backPreview" hidden>
+                        <button type="button" class="preview-remove" data-clear-input="CitizenshipBackImage" data-view-btn="backViewBtn" aria-label="Remove back image">&times;</button>
+                        <img id="backPreviewImg" alt="Back preview" hidden />
+                        <div class="preview-pdf" id="backPreviewPdf" hidden></div>
+                    </div>
+                    <button type="button" class="btn-row-view" id="backViewBtn" hidden title="View preview" aria-label="View back document preview"
+                            data-file-input="CitizenshipBackImage" data-preview-title="Citizenship Back Image">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    </button>
+                </div>
+                <span asp-validation-for="CitizenshipBackImage"></span>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h2>Supporting Documents</h2>
+            <div class="support-toolbar">
+                <p class="file-hint" style="margin:0;">Optional. Add any extra documents. Same file rules apply (JPG, JPEG, PNG, PDF — max 5 MB).</p>
+                <button type="button" class="btn-add" id="addSupportingDoc">+ Add Document</button>
+            </div>
+
+            <ul class="fetched-support-list" id="fetchedSupportingList" hidden></ul>
+
+            <div class="support-table-wrap">
+                <table class="support-table" id="supportingDocsTable" hidden>
+                    <thead>
+                        <tr>
+                            <th style="width:26%;">Document Name</th>
+                            <th style="width:28%;">Upload Document</th>
+                            <th style="width:28%;">Preview</th>
+                            <th style="width:18%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="supportingDocsBody"></tbody>
+                </table>
+            </div>
+            <p class="support-empty" id="supportingEmpty">No supporting documents added yet.</p>
+        </div>
+
+        <div class="form-actions">
+            <button type="reset" class="btn-reset" id="resetApplicationForm">Reset</button>
+            <button type="submit" class="btn btn-primary">Submit Application</button>
+        </div>
+    </form>
+</div>
+
+<div class="preview-modal" id="documentPreviewModal" aria-hidden="true">
+    <div class="preview-modal-backdrop" data-close-modal></div>
+    <div class="preview-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="documentPreviewTitle">
+        <div class="preview-modal-header">
+            <h3 id="documentPreviewTitle">Document Preview</h3>
+            <button type="button" class="preview-modal-close" data-close-modal aria-label="Close preview">&times;</button>
+        </div>
+        <div class="preview-modal-body" id="documentPreviewBody">
+            <p class="preview-modal-empty">No document selected.</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var maxBytes = 5 * 1024 * 1024;
+            var allowed = ['jpg', 'jpeg', 'png', 'pdf'];
+
+            var sameCheckbox = document.getElementById('SameAsTemporaryAddress');
+            var tempAddress = document.getElementById('TemporaryAddress');
+            var permAddress = document.getElementById('PermanentAddress');
+            var hasPreviousCheckbox = document.getElementById('HasPreviousApplicationId');
+            var previousFields = document.getElementById('previousAppFields');
+            var previousAppInput = document.getElementById('PreviousApplicationNumber');
+            var fetchBtn = document.getElementById('fetchApplicationBtn');
+            var fetchStatus = document.getElementById('fetchStatus');
+            var keepExistingInput = document.getElementById('KeepExistingDocuments');
+            var existingDocsNote = document.getElementById('existingDocsNote');
+            var frontRequiredMark = document.getElementById('frontRequiredMark');
+            var backRequiredMark = document.getElementById('backRequiredMark');
+            var fetchedFrontBox = document.getElementById('fetchedFrontBox');
+            var fetchedBackBox = document.getElementById('fetchedBackBox');
+            var fetchedSupportingList = document.getElementById('fetchedSupportingList');
+            var fetchedAppNumber = null;
+            var prefillDocUrlBase = '@Url.Action("PrefillDocument", "Applicant")';
+
+            function syncPermanentAddress() {
+                if (sameCheckbox.checked) {
+                    permAddress.value = tempAddress.value;
+                    permAddress.readOnly = true;
+                    permAddress.style.background = '#f4f6f9';
+                } else {
+                    permAddress.readOnly = false;
+                    permAddress.style.background = '#fff';
+                }
+            }
+
+            function setKeepExisting(enabled) {
+                keepExistingInput.value = enabled ? 'true' : 'false';
+                existingDocsNote.hidden = !enabled;
+                frontRequiredMark.style.display = enabled ? 'none' : 'inline';
+                backRequiredMark.style.display = enabled ? 'none' : 'inline';
+            }
+
+            function buildPrefillDocUrl(appNumber, type, docId) {
+                var url = prefillDocUrlBase
+                    + '?applicationNumber=' + encodeURIComponent(appNumber)
+                    + '&type=' + encodeURIComponent(type);
+                if (docId) {
+                    url += '&docId=' + encodeURIComponent(docId);
+                }
+                return url;
+            }
+
+            function clearFetchedDocuments() {
+                fetchedAppNumber = null;
+
+                fetchedFrontBox.hidden = true;
+                document.getElementById('fetchedFrontImg').hidden = true;
+                document.getElementById('fetchedFrontImg').removeAttribute('src');
+                document.getElementById('fetchedFrontPdf').hidden = true;
+
+                fetchedBackBox.hidden = true;
+                document.getElementById('fetchedBackImg').hidden = true;
+                document.getElementById('fetchedBackImg').removeAttribute('src');
+                document.getElementById('fetchedBackPdf').hidden = true;
+
+                fetchedSupportingList.innerHTML = '';
+                fetchedSupportingList.hidden = true;
+            }
+
+            function showFetchedCitizenshipDoc(side, meta, appNumber) {
+                var box = side === 'front' ? fetchedFrontBox : fetchedBackBox;
+                var img = document.getElementById(side === 'front' ? 'fetchedFrontImg' : 'fetchedBackImg');
+                var pdf = document.getElementById(side === 'front' ? 'fetchedFrontPdf' : 'fetchedBackPdf');
+                var viewBtn = document.getElementById(side === 'front' ? 'fetchedFrontViewBtn' : 'fetchedBackViewBtn');
+
+                box.hidden = true;
+                img.hidden = true;
+                pdf.hidden = true;
+                img.removeAttribute('src');
+
+                if (!meta || !meta.exists) {
+                    return;
+                }
+
+                var url = buildPrefillDocUrl(appNumber, side);
+                viewBtn.setAttribute('data-doc-url', url);
+                viewBtn.setAttribute('data-is-pdf', meta.isPdf ? '1' : '0');
+
+                box.hidden = false;
+                if (meta.isPdf) {
+                    pdf.hidden = false;
+                } else {
+                    img.src = url;
+                    img.hidden = false;
+                }
+            }
+
+            function showFetchedSupportingDocs(items, appNumber) {
+                fetchedSupportingList.innerHTML = '';
+                if (!items || !items.length) {
+                    fetchedSupportingList.hidden = true;
+                    return;
+                }
+
+                items.forEach(function (item) {
+                    var li = document.createElement('li');
+                    var name = document.createElement('span');
+                    name.className = 'name';
+                    name.textContent = item.documentName || 'Supporting document';
+
+                    var viewBtn = document.createElement('button');
+                    viewBtn.type = 'button';
+                    viewBtn.className = 'btn-view-fetched';
+                    viewBtn.textContent = 'View';
+                    viewBtn.setAttribute('data-doc-url', buildPrefillDocUrl(appNumber, 'support', item.id));
+                    viewBtn.setAttribute('data-is-pdf', item.isPdf ? '1' : '0');
+                    viewBtn.setAttribute('data-preview-title', item.documentName || 'Supporting document');
+
+                    li.appendChild(name);
+                    li.appendChild(viewBtn);
+                    fetchedSupportingList.appendChild(li);
+                });
+
+                fetchedSupportingList.hidden = false;
+            }
+
+            function showFetchedDocuments(data) {
+                clearFetchedDocuments();
+                if (!data || !data.documents) {
+                    return;
+                }
+
+                fetchedAppNumber = data.applicationNumber;
+                showFetchedCitizenshipDoc('front', data.documents.front, data.applicationNumber);
+                showFetchedCitizenshipDoc('back', data.documents.back, data.applicationNumber);
+                showFetchedSupportingDocs(data.documents.supporting || [], data.applicationNumber);
+            }
+
+            function clearFormFields() {
+                document.getElementById('FirstName').value = '';
+                document.getElementById('LastName').value = '';
+                document.getElementById('Email').value = '';
+                document.getElementById('ContactNumber').value = '';
+                tempAddress.value = '';
+                permAddress.value = '';
+                sameCheckbox.checked = false;
+                syncPermanentAddress();
+                document.getElementById('CitizenshipNumber').value = '';
+                document.getElementById('CitizenshipIssuedDate').value = '';
+                document.getElementById('IssuedDistrict').value = '';
+
+                clearCitizenshipPreview('CitizenshipFrontImage', 'frontPreview');
+                clearCitizenshipPreview('CitizenshipBackImage', 'backPreview');
+
+                // Remove any newly added supporting-document rows
+                var bodyEl = document.getElementById('supportingDocsBody');
+                if (bodyEl) {
+                    while (bodyEl.firstChild) {
+                        bodyEl.removeChild(bodyEl.firstChild);
+                    }
+                }
+                if (typeof supportIndex !== 'undefined') {
+                    supportIndex = 0;
+                }
+                if (typeof updateSupportVisibility === 'function') {
+                    updateSupportVisibility();
+                }
+
+                clearFetchedDocuments();
+                setKeepExisting(false);
+            }
+
+            function togglePreviousFields(fromUser) {
+                var show = hasPreviousCheckbox.checked;
+                previousFields.hidden = !show;
+                if (!show) {
+                    previousAppInput.value = '';
+                    fetchStatus.textContent = '';
+                    if (fromUser) {
+                        clearFormFields();
+                    } else {
+                        clearFetchedDocuments();
+                        setKeepExisting(false);
+                    }
+                }
+            }
+
+            hasPreviousCheckbox.addEventListener('change', function () {
+                togglePreviousFields(true);
+            });
+            togglePreviousFields(false);
+            if (keepExistingInput.value === 'true') {
+                setKeepExisting(true);
+            }
+
+            fetchBtn.addEventListener('click', function () {
+                var appId = (previousAppInput.value || '').trim();
+                fetchStatus.style.color = '#64748b';
+
+                if (!/^\d{12}$/.test(appId)) {
+                    fetchStatus.style.color = '#c0392b';
+                    fetchStatus.textContent = 'Enter a valid 12-digit Application ID.';
+                    clearFormFields();
+                    return;
+                }
+
+                fetchBtn.disabled = true;
+                fetchStatus.textContent = 'Fetching application data...';
+
+                fetch('@Url.Action("FetchApplication", "Applicant")?applicationNumber=' + encodeURIComponent(appId), {
+                    headers: { 'Accept': 'application/json' }
+                })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (!data || !data.found) {
+                        clearFormFields();
+                        fetchStatus.style.color = '#c0392b';
+                        fetchStatus.textContent = (data && data.message) ? data.message : 'Application ID not found.';
+                        return;
+                    }
+
+                    document.getElementById('FirstName').value = data.firstName || '';
+                    document.getElementById('LastName').value = data.lastName || '';
+                    document.getElementById('Email').value = data.email || '';
+                    document.getElementById('ContactNumber').value = data.contactNumber || '';
+                    tempAddress.value = data.temporaryAddress || '';
+                    permAddress.value = data.permanentAddress || '';
+                    sameCheckbox.checked = !!data.sameAsTemporaryAddress;
+                    syncPermanentAddress();
+                    document.getElementById('CitizenshipNumber').value = data.citizenshipNumber || '';
+                    document.getElementById('CitizenshipIssuedDate').value = data.citizenshipIssuedDate || '';
+                    document.getElementById('IssuedDistrict').value = data.issuedDistrict || '';
+
+                    // Clear local file picks so existing on-file docs are used
+                    clearCitizenshipPreview('CitizenshipFrontImage', 'frontPreview');
+                    clearCitizenshipPreview('CitizenshipBackImage', 'backPreview');
+
+                    showFetchedDocuments(data);
+                    setKeepExisting(true);
+
+                    var note = 'Application data and documents loaded successfully. Review the fields and upload replacements only if needed.';
+                    if (data.status === 'Rejected' && data.rejectionReason) {
+                        note += ' Previous rejection reason: ' + data.rejectionReason;
+                    }
+                    fetchStatus.style.color = '#1e7a46';
+                    fetchStatus.textContent = note;
+                })
+                .catch(function () {
+                    clearFormFields();
+                    fetchStatus.style.color = '#c0392b';
+                    fetchStatus.textContent = 'Unable to fetch application data. Please try again.';
+                })
+                .finally(function () {
+                    fetchBtn.disabled = false;
+                });
+            });
+
+            sameCheckbox.addEventListener('change', syncPermanentAddress);
+            tempAddress.addEventListener('input', function () {
+                if (sameCheckbox.checked) {
+                    permAddress.value = tempAddress.value;
+                }
+            });
+            syncPermanentAddress();
+
+            function getExtension(fileName) {
+                var parts = (fileName || '').split('.');
+                return parts.length > 1 ? parts.pop().toLowerCase() : '';
+            }
+
+            function validateFile(file) {
+                if (!file) {
+                    return 'No file selected.';
+                }
+
+                var ext = getExtension(file.name);
+                if (allowed.indexOf(ext) === -1) {
+                    return 'Invalid format. Use JPG, JPEG, PNG, or PDF.';
+                }
+
+                if (file.size > maxBytes) {
+                    return 'File exceeds 5 MB. Please choose a smaller file.';
+                }
+
+                return null;
+            }
+
+            function getCitizenshipViewBtn(inputId) {
+                return document.getElementById(inputId === 'CitizenshipFrontImage' ? 'frontViewBtn' : 'backViewBtn');
+            }
+
+            function showCitizenshipPreview(input, previewId) {
+                var preview = document.getElementById(previewId);
+                var img = document.getElementById(previewId + 'Img');
+                var pdf = document.getElementById(previewId + 'Pdf');
+                var viewBtn = getCitizenshipViewBtn(input.id);
+
+                preview.hidden = true;
+                img.hidden = true;
+                pdf.hidden = true;
+                img.removeAttribute('src');
+                pdf.textContent = '';
+                if (viewBtn) {
+                    viewBtn.hidden = true;
+                }
+
+                if (!input.files || input.files.length === 0) {
+                    return;
+                }
+
+                var file = input.files[0];
+                var error = validateFile(file);
+                if (error) {
+                    alert(error);
+                    input.value = '';
+                    return;
+                }
+
+                preview.hidden = false;
+                if (viewBtn) {
+                    viewBtn.hidden = false;
+                }
+
+                var ext = getExtension(file.name);
+
+                if (ext === 'pdf') {
+                    pdf.hidden = false;
+                    pdf.textContent = 'PDF: ' + file.name;
+                    return;
+                }
+
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    img.src = e.target.result;
+                    img.hidden = false;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            function clearCitizenshipPreview(inputId, previewId) {
+                var input = document.getElementById(inputId);
+                var preview = document.getElementById(previewId);
+                var img = document.getElementById(previewId + 'Img');
+                var pdf = document.getElementById(previewId + 'Pdf');
+                var viewBtn = getCitizenshipViewBtn(inputId);
+
+                input.value = '';
+                preview.hidden = true;
+                img.hidden = true;
+                pdf.hidden = true;
+                img.removeAttribute('src');
+                pdf.textContent = '';
+                if (viewBtn) {
+                    viewBtn.hidden = true;
+                }
+            }
+
+            document.getElementById('CitizenshipFrontImage').addEventListener('change', function () {
+                showCitizenshipPreview(this, 'frontPreview');
+            });
+
+            document.getElementById('CitizenshipBackImage').addEventListener('change', function () {
+                showCitizenshipPreview(this, 'backPreview');
+            });
+
+            document.querySelectorAll('.preview-remove[data-clear-input]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var inputId = btn.getAttribute('data-clear-input');
+                    var previewId = inputId === 'CitizenshipFrontImage' ? 'frontPreview' : 'backPreview';
+                    clearCitizenshipPreview(inputId, previewId);
+                });
+            });
+
+            document.querySelectorAll('#frontViewBtn, #backViewBtn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (btn.hidden) {
+                        return;
+                    }
+
+                    var input = document.getElementById(btn.getAttribute('data-file-input'));
+                    var file = input && input.files && input.files[0] ? input.files[0] : null;
+                    openPreviewModal(file, btn.getAttribute('data-preview-title'));
+                });
+            });
+
+            // Supporting documents
+            var supportIndex = 0;
+            var supportBody = document.getElementById('supportingDocsBody');
+            var supportTable = document.getElementById('supportingDocsTable');
+            var supportEmpty = document.getElementById('supportingEmpty');
+
+            function updateSupportVisibility() {
+                var hasRows = supportBody.children.length > 0;
+                supportTable.hidden = !hasRows;
+                supportEmpty.hidden = hasRows;
+            }
+
+            function reindexSupportRows() {
+                Array.prototype.forEach.call(supportBody.children, function (row, index) {
+                    row.setAttribute('data-index', index);
+                    var nameInput = row.querySelector('.support-name');
+                    var fileInput = row.querySelector('.support-file');
+                    nameInput.name = 'SupportingDocuments[' + index + '].DocumentName';
+                    nameInput.id = 'SupportingDocuments_' + index + '__DocumentName';
+                    fileInput.name = 'SupportingDocuments[' + index + '].File';
+                    fileInput.id = 'SupportingDocuments_' + index + '__File';
+                });
+                supportIndex = supportBody.children.length;
+            }
+
+            var previewModal = document.getElementById('documentPreviewModal');
+            var previewModalTitle = document.getElementById('documentPreviewTitle');
+            var previewModalBody = document.getElementById('documentPreviewBody');
+            var activeObjectUrl = null;
+
+            function revokeActiveObjectUrl() {
+                if (activeObjectUrl) {
+                    URL.revokeObjectURL(activeObjectUrl);
+                    activeObjectUrl = null;
+                }
+            }
+
+            function lockBackgroundScroll() {
+                document.body.classList.add('modal-open');
+                document.documentElement.classList.add('modal-open');
+            }
+
+            function unlockBackgroundScroll() {
+                document.body.classList.remove('modal-open');
+                document.documentElement.classList.remove('modal-open');
+            }
+
+            function closePreviewModal() {
+                previewModal.classList.remove('is-open');
+                previewModal.setAttribute('aria-hidden', 'true');
+                unlockBackgroundScroll();
+                revokeActiveObjectUrl();
+                previewModalBody.innerHTML = '<p class="preview-modal-empty">No document selected.</p>';
+                previewModalTitle.textContent = 'Document Preview';
+            }
+
+            function openPreviewModal(file, title) {
+                if (!file) {
+                    alert('Please upload a document first.');
+                    return;
+                }
+
+                var error = validateFile(file);
+                if (error) {
+                    alert(error);
+                    return;
+                }
+
+                revokeActiveObjectUrl();
+                activeObjectUrl = URL.createObjectURL(file);
+
+                previewModalTitle.textContent = title || file.name || 'Document Preview';
+                previewModalBody.innerHTML = '';
+                previewModalBody.scrollTop = 0;
+
+                var ext = getExtension(file.name);
+                if (ext === 'pdf') {
+                    var scrollFrame = document.createElement('div');
+                    scrollFrame.className = 'pdf-scroll-frame';
+
+                    var embed = document.createElement('embed');
+                    embed.type = 'application/pdf';
+                    embed.src = activeObjectUrl + '#toolbar=1&navpanes=0&scrollbar=1&view=FitH';
+                    embed.title = 'PDF preview';
+
+                    scrollFrame.appendChild(embed);
+                    previewModalBody.appendChild(scrollFrame);
+                } else {
+                    var image = document.createElement('img');
+                    image.src = activeObjectUrl;
+                    image.alt = title || file.name || 'Document preview';
+                    previewModalBody.appendChild(image);
+                }
+
+                previewModal.classList.add('is-open');
+                previewModal.setAttribute('aria-hidden', 'false');
+                lockBackgroundScroll();
+            }
+
+            function openPreviewModalFromUrl(url, title, isPdf) {
+                if (!url) {
+                    alert('Document is not available.');
+                    return;
+                }
+
+                revokeActiveObjectUrl();
+                previewModalTitle.textContent = title || 'Document Preview';
+                previewModalBody.innerHTML = '';
+                previewModalBody.scrollTop = 0;
+
+                if (isPdf) {
+                    var scrollFrame = document.createElement('div');
+                    scrollFrame.className = 'pdf-scroll-frame';
+
+                    var embed = document.createElement('embed');
+                    embed.type = 'application/pdf';
+                    embed.src = url + '#toolbar=1&navpanes=0&scrollbar=1&view=FitH';
+                    embed.title = 'PDF preview';
+
+                    scrollFrame.appendChild(embed);
+                    previewModalBody.appendChild(scrollFrame);
+                } else {
+                    var image = document.createElement('img');
+                    image.src = url;
+                    image.alt = title || 'Document preview';
+                    previewModalBody.appendChild(image);
+                }
+
+                previewModal.classList.add('is-open');
+                previewModal.setAttribute('aria-hidden', 'false');
+                lockBackgroundScroll();
+            }
+
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest('.btn-view-fetched');
+                if (!btn) {
+                    return;
+                }
+
+                openPreviewModalFromUrl(
+                    btn.getAttribute('data-doc-url'),
+                    btn.getAttribute('data-preview-title') || 'Document Preview',
+                    btn.getAttribute('data-is-pdf') === '1'
+                );
+            });
+
+            previewModal.querySelectorAll('[data-close-modal]').forEach(function (el) {
+                el.addEventListener('click', closePreviewModal);
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && previewModal.classList.contains('is-open')) {
+                    closePreviewModal();
+                }
+            });
+
+            function clearSupportPreview(row) {
+                var fileInput = row.querySelector('.support-file');
+                var preview = row.querySelector('.support-preview');
+                var img = row.querySelector('.support-preview-img');
+                var pdf = row.querySelector('.support-preview-pdf');
+                var viewBtn = row.querySelector('.btn-row-view');
+
+                fileInput.value = '';
+                preview.hidden = true;
+                img.hidden = true;
+                pdf.hidden = true;
+                img.removeAttribute('src');
+                pdf.textContent = '';
+                viewBtn.hidden = true;
+            }
+
+            function showSupportPreview(row, file) {
+                var preview = row.querySelector('.support-preview');
+                var img = row.querySelector('.support-preview-img');
+                var pdf = row.querySelector('.support-preview-pdf');
+                var viewBtn = row.querySelector('.btn-row-view');
+
+                preview.hidden = true;
+                img.hidden = true;
+                pdf.hidden = true;
+                img.removeAttribute('src');
+                pdf.textContent = '';
+                viewBtn.hidden = true;
+
+                if (!file) {
+                    return;
+                }
+
+                var error = validateFile(file);
+                if (error) {
+                    alert(error);
+                    row.querySelector('.support-file').value = '';
+                    return;
+                }
+
+                preview.hidden = false;
+                viewBtn.hidden = false;
+                var ext = getExtension(file.name);
+
+                if (ext === 'pdf') {
+                    pdf.hidden = false;
+                    pdf.textContent = 'PDF: ' + file.name;
+                    return;
+                }
+
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    img.src = e.target.result;
+                    img.hidden = false;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            function addSupportRow(documentName) {
+                var index = supportIndex;
+                var row = document.createElement('tr');
+                row.className = 'support-row';
+                row.setAttribute('data-index', index);
+                row.innerHTML =
+                    '<td>' +
+                        '<input type="text" class="support-name" name="SupportingDocuments[' + index + '].DocumentName" ' +
+                        'id="SupportingDocuments_' + index + '__DocumentName" placeholder="e.g. Birth Certificate" maxlength="150" />' +
+                    '</td>' +
+                    '<td>' +
+                        '<input type="file" class="support-file" name="SupportingDocuments[' + index + '].File" ' +
+                        'id="SupportingDocuments_' + index + '__File" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" />' +
+                    '</td>' +
+                    '<td class="preview-cell">' +
+                        '<div class="preview-box support-preview" hidden>' +
+                            '<button type="button" class="preview-remove support-preview-remove" aria-label="Remove preview">&times;</button>' +
+                            '<img class="support-preview-img" alt="Document preview" hidden />' +
+                            '<div class="preview-pdf support-preview-pdf" hidden></div>' +
+                        '</div>' +
+                    '</td>' +
+                    '<td>' +
+                        '<div class="action-btns">' +
+                            '<button type="button" class="btn-row-view" hidden title="View preview" aria-label="View preview">' +
+                                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                                    '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+                                    '<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>' +
+                                '</svg>' +
+                            '</button>' +
+                            '<button type="button" class="btn-row-remove">Remove</button>' +
+                        '</div>' +
+                    '</td>';
+
+                if (documentName) {
+                    row.querySelector('.support-name').value = documentName;
+                }
+
+                row.querySelector('.support-file').addEventListener('change', function () {
+                    var file = this.files && this.files[0] ? this.files[0] : null;
+                    showSupportPreview(row, file);
+                });
+
+                row.querySelector('.support-preview-remove').addEventListener('click', function () {
+                    clearSupportPreview(row);
+                });
+
+                row.querySelector('.btn-row-view').addEventListener('click', function () {
+                    var viewBtn = row.querySelector('.btn-row-view');
+                    if (viewBtn.hidden) {
+                        return;
+                    }
+
+                    var fileInput = row.querySelector('.support-file');
+                    var file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+                    var nameInput = row.querySelector('.support-name');
+                    var title = (nameInput.value || '').trim() || (file ? file.name : 'Document Preview');
+                    openPreviewModal(file, title);
+                });
+
+                row.querySelector('.btn-row-remove').addEventListener('click', function () {
+                    row.remove();
+                    reindexSupportRows();
+                    updateSupportVisibility();
+                });
+
+                supportBody.appendChild(row);
+                supportIndex++;
+                updateSupportVisibility();
+            }
+
+            document.getElementById('addSupportingDoc').addEventListener('click', function () {
+                addSupportRow('');
+            });
+
+            var resetBtn = document.getElementById('resetApplicationForm');
+            resetBtn.addEventListener('click', function () {
+                resetBtn.classList.remove('is-clicked');
+                void resetBtn.offsetWidth;
+                resetBtn.classList.add('is-clicked');
+            });
+            resetBtn.addEventListener('animationend', function () {
+                resetBtn.classList.remove('is-clicked');
+            });
+
+            document.getElementById('applicationForm').addEventListener('reset', function () {
+                setTimeout(function () {
+                    hasPreviousCheckbox.checked = false;
+                    previousFields.hidden = true;
+                    previousAppInput.value = '';
+                    fetchStatus.textContent = '';
+                    clearFormFields();
+                    syncPermanentAddress();
+                }, 0);
+            });
+
+            updateSupportVisibility();
+        })();
+    </script>
+}

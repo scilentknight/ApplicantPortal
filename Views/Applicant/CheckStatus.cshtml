@@ -1,0 +1,178 @@
+@model CheckStatusViewModel
+@{
+    ViewData["Title"] = "Check Status";
+}
+
+<style>
+    .status-wrap {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 3rem;
+    }
+
+    .status-wrap h1 {
+        margin: 0 0 0.4rem;
+        font-size: 1.65rem;
+        color: #1a2b4a;
+    }
+
+    .status-wrap .lead {
+        margin: 0 0 1.35rem;
+        color: #64748b;
+    }
+
+    .status-card {
+        background: #fff;
+        border: 1px solid #d8dee8;
+        border-radius: 10px;
+        padding: 1.35rem;
+        box-shadow: 0 1px 3px rgba(15, 28, 51, 0.06);
+        margin-bottom: 1.15rem;
+    }
+
+    .form-group { margin-bottom: 0.95rem; }
+
+    label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 0.3rem;
+    }
+
+    input[type="text"] {
+        width: 100%;
+        padding: 0.65rem 0.75rem;
+        border: 1px solid #d8dee8;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-family: inherit;
+        letter-spacing: 0.04em;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #2563a8;
+        box-shadow: 0 0 0 3px rgba(37, 99, 168, 0.15);
+    }
+
+    .field-validation-error {
+        color: #c0392b;
+        font-size: 0.85rem;
+        display: block;
+        margin-top: 0.25rem;
+    }
+
+    .result-grid {
+        display: grid;
+        grid-template-columns: 140px 1fr;
+        gap: 0.45rem 0.75rem;
+        font-size: 0.95rem;
+    }
+
+    .result-grid dt { color: #64748b; font-weight: 600; }
+    .result-grid dd { margin: 0; color: #1e293b; word-break: break-word; }
+
+    .status-pill {
+        display: inline-block;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        border: 1px solid transparent;
+    }
+
+    .status-pending { background: #fff7e6; color: #b78105; border-color: #f0d7a0; }
+    .status-accepted { background: #e8f5ee; color: #1e7a46; border-color: #b7e0c7; }
+    .status-rejected { background: #fdf2f2; color: #c0392b; border-color: #f0c4c0; }
+
+    .reject-box {
+        margin-top: 1rem;
+        background: #fdf2f2;
+        border: 1px solid #f0c4c0;
+        border-radius: 8px;
+        padding: 0.85rem 0.95rem;
+        color: #c0392b;
+        font-size: 0.92rem;
+    }
+
+    .not-found {
+        color: #c0392b;
+        margin: 0;
+    }
+
+    .resubmit-link {
+        margin-top: 1rem;
+        display: inline-block;
+    }
+
+    @@media (max-width: 480px) {
+        .result-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="status-wrap">
+    <h1>Check Application Status</h1>
+    <p class="lead">Enter your 12-digit Application ID to view the current status.</p>
+
+    <div class="status-card">
+        <form asp-action="CheckStatus" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label asp-for="ApplicationNumber"></label>
+                <input asp-for="ApplicationNumber" maxlength="12" inputmode="numeric" placeholder="e.g. 202612085265" />
+                <span asp-validation-for="ApplicationNumber"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Check Status</button>
+        </form>
+    </div>
+
+    @if (Model.Searched)
+    {
+        <div class="status-card">
+            @if (!Model.Found)
+            {
+                <p class="not-found">No application was found for that Application ID. Please check the number and try again.</p>
+            }
+            else
+            {
+                var statusClass = Model.Status switch
+                {
+                    ApplicationStatus.Accepted => "status-accepted",
+                    ApplicationStatus.Rejected => "status-rejected",
+                    _ => "status-pending"
+                };
+
+                <dl class="result-grid">
+                    <dt>Application ID</dt>
+                    <dd><code>@Model.ApplicationNumber</code></dd>
+                    <dt>Applicant</dt>
+                    <dd>@Model.ApplicantName</dd>
+                    <dt>Email</dt>
+                    <dd>@Model.Email</dd>
+                    <dt>Status</dt>
+                    <dd><span class="status-pill @statusClass">@Model.Status</span></dd>
+                    <dt>Submitted</dt>
+                    <dd>@(Model.SubmittedOn?.ToString("MMMM dd, yyyy h:mm tt"))</dd>
+                    @if (Model.UpdatedOn.HasValue)
+                    {
+                        <dt>Last Updated</dt>
+                        <dd>@Model.UpdatedOn.Value.ToString("MMMM dd, yyyy h:mm tt")</dd>
+                    }
+                </dl>
+
+                @if (Model.Status == ApplicationStatus.Rejected)
+                {
+                    <div class="reject-box">
+                        <strong>Rejection reason:</strong>
+                        @(string.IsNullOrWhiteSpace(Model.RejectionReason) ? "No reason provided." : Model.RejectionReason)
+                    </div>
+                    <a class="btn btn-outline resubmit-link" asp-controller="Applicant" asp-action="Apply">Fix &amp; Resubmit Application</a>
+                }
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

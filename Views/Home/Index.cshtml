@@ -1,0 +1,138 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<style>
+    .home {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem 3rem;
+    }
+
+    .welcome {
+        margin-bottom: 2rem;
+    }
+
+    .welcome h1 {
+        margin: 0 0 0.4rem;
+        font-size: 1.65rem;
+        font-weight: 700;
+        color: #1a2b4a;
+    }
+
+    .welcome p {
+        margin: 0;
+        color: #64748b;
+        font-size: 1rem;
+    }
+
+    .panel {
+        background: #fff;
+        border: 1px solid #d8dee8;
+        border-radius: 8px;
+        padding: 1.35rem 1.5rem;
+        margin-bottom: 1.15rem;
+    }
+
+    .panel h2 {
+        margin: 0 0 0.85rem;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #1a2b4a;
+    }
+
+    .panel ul {
+        margin: 0;
+        padding-left: 1.15rem;
+        color: #1e293b;
+    }
+
+    .panel li {
+        margin-bottom: 0.45rem;
+    }
+
+    .panel li:last-child {
+        margin-bottom: 0;
+    }
+
+    .steps-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        counter-reset: step;
+    }
+
+    .steps-list li {
+        counter-increment: step;
+        display: flex;
+        gap: 0.85rem;
+        align-items: flex-start;
+        padding: 0.7rem 0;
+        border-bottom: 1px solid #eef2f7;
+        color: #1e293b;
+    }
+
+    .steps-list li:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .steps-list li:first-child {
+        padding-top: 0;
+    }
+
+    .steps-list li::before {
+        content: counter(step);
+        flex-shrink: 0;
+        width: 1.7rem;
+        height: 1.7rem;
+        border-radius: 50%;
+        background: #1a2b4a;
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 0.05rem;
+    }
+
+    .actions {
+        margin-top: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+</style>
+
+<div class="home">
+    <div class="welcome">
+        <h1>Welcome</h1>
+        <p>Submit your applicant details and citizenship documents online.</p>
+    </div>
+
+    <div class="panel">
+        <h2>What you need</h2>
+        <ul>
+            <li>Full name, email, and contact number</li>
+            <li>Temporary and permanent addresses</li>
+            <li>Citizenship number, issued date, and district</li>
+            <li>Front and back document (JPG, PNG, or PDF, max 5 MB each)</li>
+        </ul>
+    </div>
+
+    <div class="panel">
+        <h2>How it works</h2>
+        <ol class="steps-list">
+            <li>Enter personal information</li>
+            <li>Upload citizenship documents</li>
+            <li>Submit your application</li>
+        </ol>
+    </div>
+
+    <div class="actions">
+        <a class="btn btn-primary" asp-controller="Applicant" asp-action="Apply">Apply Now</a>
+        <a class="btn btn-outline" asp-controller="Applicant" asp-action="CheckStatus">Check Status</a>
+    </div>
+</div>

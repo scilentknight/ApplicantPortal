@@ -1,0 +1,124 @@
+@model Applicant
+
+<style>
+    .detail-section { margin-bottom: 1.25rem; }
+    .detail-section h4 {
+        margin: 0 0 0.75rem;
+        font-size: 0.98rem;
+        color: #1a2b4a;
+        border-bottom: 1px solid #e8edf4;
+        padding-bottom: 0.45rem;
+    }
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        gap: 0.45rem 0.75rem;
+        font-size: 0.92rem;
+    }
+    .detail-grid dt { color: #64748b; font-weight: 600; }
+    .detail-grid dd { margin: 0; color: #1e293b; word-break: break-word; }
+    .doc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.65rem; }
+    .doc-list li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.65rem 0.8rem;
+        border: 1px solid #e8edf4;
+        border-radius: 8px;
+        background: #f8fafc;
+    }
+    .doc-list a {
+        font-weight: 600;
+        font-size: 0.88rem;
+        color: #2563a8;
+        text-decoration: none;
+    }
+    .reject-box {
+        background: #fdf2f2;
+        border: 1px solid #f0c4c0;
+        color: #c0392b;
+        border-radius: 8px;
+        padding: 0.75rem 0.9rem;
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+    }
+    @@media (max-width: 560px) {
+        .detail-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="detail-section">
+    <h4>Application</h4>
+    <dl class="detail-grid">
+        <dt>Application Number</dt>
+        <dd><code>@Model.ApplicationNumber</code></dd>
+        <dt>Status</dt>
+        <dd>@Model.Status</dd>
+        <dt>Submitted</dt>
+        <dd>@Model.CreatedAt.ToLocalTime().ToString("MMMM dd, yyyy h:mm tt")</dd>
+        @if (Model.UpdatedAt.HasValue)
+        {
+            <dt>Updated</dt>
+            <dd>@Model.UpdatedAt.Value.ToLocalTime().ToString("MMMM dd, yyyy h:mm tt")</dd>
+        }
+    </dl>
+    @if (Model.Status == ApplicationStatus.Rejected && !string.IsNullOrWhiteSpace(Model.RejectionReason))
+    {
+        <div class="reject-box"><strong>Rejection reason:</strong> @Model.RejectionReason</div>
+    }
+</div>
+
+<div class="detail-section">
+    <h4>Personal Information</h4>
+    <dl class="detail-grid">
+        <dt>First Name</dt>
+        <dd>@Model.FirstName</dd>
+        <dt>Last Name</dt>
+        <dd>@Model.LastName</dd>
+        <dt>Email</dt>
+        <dd>@Model.Email</dd>
+        <dt>Phone</dt>
+        <dd>@Model.ContactNumber</dd>
+        <dt>Temporary Address</dt>
+        <dd>@Model.TemporaryAddress</dd>
+        <dt>Permanent Address</dt>
+        <dd>@Model.PermanentAddress</dd>
+    </dl>
+</div>
+
+<div class="detail-section">
+    <h4>Citizenship Information</h4>
+    <dl class="detail-grid">
+        <dt>Citizenship Number</dt>
+        <dd>@Model.CitizenshipNumber</dd>
+        <dt>Issued Date</dt>
+        <dd>@Model.CitizenshipIssuedDate.ToString("yyyy-MM-dd")</dd>
+        <dt>Issued District</dt>
+        <dd>@Model.IssuedDistrict</dd>
+    </dl>
+</div>
+
+<div class="detail-section">
+    <h4>Documents</h4>
+    <ul class="doc-list">
+        <li>
+            <span>Citizenship Front Image</span>
+            <a asp-action="Document" asp-route-applicantId="@Model.Id" asp-route-type="front" target="_blank" rel="noopener">View</a>
+        </li>
+        <li>
+            <span>Citizenship Back Image</span>
+            <a asp-action="Document" asp-route-applicantId="@Model.Id" asp-route-type="back" target="_blank" rel="noopener">View</a>
+        </li>
+        @if (Model.SupportingDocuments != null && Model.SupportingDocuments.Any())
+        {
+            foreach (var doc in Model.SupportingDocuments)
+            {
+                <li>
+                    <span>@doc.DocumentName</span>
+                    <a asp-action="Document" asp-route-applicantId="@Model.Id" asp-route-type="support" asp-route-docId="@doc.Id" target="_blank" rel="noopener">View</a>
+                </li>
+            }
+        }
+    </ul>
+</div>

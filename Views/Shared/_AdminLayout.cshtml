@@ -1,0 +1,552 @@
+@{
+    var active = ViewData["ActiveMenu"] as string ?? string.Empty;
+    var fullName = User.FindFirst("FullName")?.Value
+        ?? User.Identity?.Name
+        ?? "Admin";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Panel</title>
+    <style>
+        :root {
+            --navy: #1a2b4a;
+            --navy-dark: #0f1c33;
+            --navy-light: #2c4570;
+            --accent: #2563a8;
+            --bg: #f0f3f8;
+            --panel: #ffffff;
+            --border: #d8dee8;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --danger: #c0392b;
+            --success: #1e7a46;
+            --warning: #b78105;
+            --sidebar-w: 240px;
+            --sidebar-collapsed: 72px;
+            --header-h: 60px;
+            --radius: 8px;
+            --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            height: 100%;
+            font-family: var(--font);
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+
+        .admin-shell {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .admin-sidebar {
+            width: var(--sidebar-w);
+            background: var(--navy-dark);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 40;
+            transition: width 0.2s ease, transform 0.2s ease;
+            overflow: hidden;
+        }
+
+        body.sidebar-collapsed .admin-sidebar {
+            width: var(--sidebar-collapsed);
+        }
+
+        .sidebar-brand {
+            height: var(--header-h);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .sidebar-brand .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+        }
+
+        .sidebar-brand .brand-text {
+            opacity: 1;
+            transition: opacity 0.15s ease;
+        }
+
+        body.sidebar-collapsed .sidebar-brand .brand-text {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            margin: 0.75rem 0;
+            padding: 0;
+            flex: 1;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.8rem 1.1rem;
+            color: rgba(255,255,255,0.78);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+        }
+
+        .sidebar-nav a.active {
+            background: rgba(37, 99, 168, 0.28);
+            color: #fff;
+            border-left-color: #5b9bd5;
+        }
+
+        .sidebar-nav svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-nav .label {
+            transition: opacity 0.15s ease;
+        }
+
+        body.sidebar-collapsed .sidebar-nav .label {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+        }
+
+        body.sidebar-collapsed .sidebar-nav a {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+            border-left-width: 0;
+        }
+
+        .admin-main {
+            flex: 1;
+            margin-left: var(--sidebar-w);
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: margin-left 0.2s ease;
+        }
+
+        body.sidebar-collapsed .admin-main {
+            margin-left: var(--sidebar-collapsed);
+        }
+
+        .admin-header {
+            height: var(--header-h);
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.25rem;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-toggle {
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--border);
+            background: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--navy);
+        }
+
+        .sidebar-toggle:hover {
+            background: #f4f6f9;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--border);
+            background: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            position: relative;
+        }
+
+        .icon-btn:hover { background: #f4f6f9; color: var(--navy); }
+
+        .icon-btn .badge-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--danger);
+        }
+
+        .profile-menu {
+            position: relative;
+        }
+
+        .profile-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            border: 1px solid var(--border);
+            background: #fff;
+            border-radius: 8px;
+            padding: 0.3rem 0.65rem 0.3rem 0.35rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--navy);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .profile-name {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text);
+            max-width: 140px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            min-width: 180px;
+            box-shadow: 0 8px 24px rgba(15, 28, 51, 0.12);
+            z-index: 50;
+            overflow: hidden;
+        }
+
+        .profile-dropdown.open { display: block; }
+
+        .profile-dropdown a,
+        .profile-dropdown button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 0.7rem 0.95rem;
+            border: 0;
+            background: transparent;
+            color: var(--text);
+            font-size: 0.9rem;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .profile-dropdown a:hover,
+        .profile-dropdown button:hover {
+            background: #f4f6f9;
+        }
+
+        .admin-content {
+            padding: 1.25rem;
+            flex: 1;
+        }
+
+        .alert {
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.92rem;
+        }
+
+        .alert-success {
+            background: #e8f5ee;
+            border: 1px solid #b7e0c7;
+            color: var(--success);
+        }
+
+        .alert-error {
+            background: #fdf2f2;
+            border: 1px solid #f0c4c0;
+            color: var(--danger);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.55rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 2px solid transparent;
+            cursor: pointer;
+            font-family: inherit;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--navy);
+            color: #fff;
+            border-color: var(--navy);
+        }
+
+        .btn-primary:hover { background: var(--navy-light); }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 28, 51, 0.45);
+            z-index: 35;
+        }
+
+        @@media (max-width: 900px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+                width: var(--sidebar-w) !important;
+            }
+
+            body.sidebar-open .admin-sidebar {
+                transform: translateX(0);
+            }
+
+            body.sidebar-collapsed .admin-sidebar {
+                width: var(--sidebar-w) !important;
+            }
+
+            body.sidebar-collapsed .sidebar-brand .brand-text,
+            body.sidebar-collapsed .sidebar-nav .label {
+                opacity: 1;
+                width: auto;
+            }
+
+            body.sidebar-collapsed .sidebar-nav a {
+                justify-content: flex-start;
+                padding-left: 1.1rem;
+                padding-right: 1.1rem;
+                border-left-width: 3px;
+            }
+
+            .admin-main,
+            body.sidebar-collapsed .admin-main {
+                margin-left: 0;
+            }
+
+            body.sidebar-open .sidebar-backdrop {
+                display: block;
+            }
+
+            .profile-name { display: none; }
+        }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-brand">
+                <span class="brand-mark">AP</span>
+                <span class="brand-text">Admin Panel</span>
+            </div>
+            <ul class="sidebar-nav">
+                <li>
+                    <a asp-controller="Admin" asp-action="Dashboard" class="@(active == "Dashboard" ? "active" : null)" title="Dashboard">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M4 13h7V4H4v9Zm9 7h7V4h-7v16ZM4 20h7v-5H4v5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="label">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Admin" asp-action="Applications" class="@(active == "Applications" ? "active" : null)" title="Applications">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M7 3h10a2 2 0 0 1 2 2v14l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M8 8h8M8 12h8M8 16h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                        <span class="label">Applications</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Admin" asp-action="Settings" class="@(active == "Settings" ? "active" : null)" title="Settings">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M19.4 13a7.8 7.8 0 0 0 .1-2l2-1.5-2-3.4-2.4 1a7.7 7.7 0 0 0-1.7-1L15 3h-6l-.4 2.1a7.7 7.7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.5a7.8 7.8 0 0 0 .1 2l-2 1.5 2 3.4 2.4-1a7.7 7.7 0 0 0 1.7 1L9 21h6l.4-2.1a7.7 7.7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="label">Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="admin-main">
+            <header class="admin-header">
+                <div class="header-left">
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                    <h1 class="page-title">@ViewData["Title"]</h1>
+                </div>
+                <div class="header-right">
+                    <button type="button" class="icon-btn" title="Notifications" aria-label="Notifications">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M6 9a6 6 0 1 1 12 0c0 7 3 7 3 7H3s3 0 3-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M10 19a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                        <span class="badge-dot" aria-hidden="true"></span>
+                    </button>
+
+                    <div class="profile-menu">
+                        <button type="button" class="profile-trigger" id="profileTrigger" aria-haspopup="true" aria-expanded="false">
+                            <span class="avatar">@(fullName.Length > 0 ? fullName[0].ToString().ToUpperInvariant() : "A")</span>
+                            <span class="profile-name">@fullName</span>
+                        </button>
+                        <div class="profile-dropdown" id="profileDropdown">
+                            <a asp-controller="Admin" asp-action="Settings">Profile &amp; Settings</a>
+                            <form asp-controller="AdminAccount" asp-action="Logout" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit">Logout</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Success"]</div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-error">@TempData["Error"]</div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var collapsedKey = 'adminSidebarCollapsed';
+            var body = document.body;
+            var toggle = document.getElementById('sidebarToggle');
+            var backdrop = document.getElementById('sidebarBackdrop');
+            var profileTrigger = document.getElementById('profileTrigger');
+            var profileDropdown = document.getElementById('profileDropdown');
+
+            if (localStorage.getItem(collapsedKey) === '1' && window.innerWidth > 900) {
+                body.classList.add('sidebar-collapsed');
+            }
+
+            function isMobile() {
+                return window.innerWidth <= 900;
+            }
+
+            toggle.addEventListener('click', function () {
+                if (isMobile()) {
+                    body.classList.toggle('sidebar-open');
+                    return;
+                }
+
+                body.classList.toggle('sidebar-collapsed');
+                localStorage.setItem(collapsedKey, body.classList.contains('sidebar-collapsed') ? '1' : '0');
+            });
+
+            backdrop.addEventListener('click', function () {
+                body.classList.remove('sidebar-open');
+            });
+
+            profileTrigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var open = profileDropdown.classList.toggle('open');
+                profileTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+
+            document.addEventListener('click', function () {
+                profileDropdown.classList.remove('open');
+                profileTrigger.setAttribute('aria-expanded', 'false');
+            });
+
+            window.addEventListener('resize', function () {
+                if (!isMobile()) {
+                    body.classList.remove('sidebar-open');
+                }
+            });
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
