@@ -46,6 +46,16 @@ public class ApplicantController : Controller
                 nameof(model.PreviousApplicationNumber),
                 "Please enter your previous Application ID or uncheck the option.");
         }
+        else
+        {
+            var existingApp = await _applicantService.GetByApplicationNumberAsync(model.PreviousApplicationNumber);
+            if (existingApp != null && existingApp.Status == Models.ApplicationStatus.Accepted)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "This application is already Accepted and cannot be resubmitted.");
+            }
+        }
 
         if (model.CitizenshipIssuedDate.HasValue
             && model.CitizenshipIssuedDate.Value.Date > DateTime.Today)

@@ -232,14 +232,159 @@
 
         .icon-btn:hover { background: #f4f6f9; color: var(--navy); }
 
-        .icon-btn .badge-dot {
+        .icon-btn .badge-count {
             position: absolute;
-            top: 8px;
-            right: 8px;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
+            top: -4px;
+            right: -4px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 999px;
             background: var(--danger);
+            color: #fff;
+            font-size: 0.68rem;
+            font-weight: 700;
+            line-height: 18px;
+            text-align: center;
+            border: 2px solid #fff;
+            display: none;
+        }
+
+        .icon-btn .badge-count.show {
+            display: inline-block;
+        }
+
+        .notif-menu {
+            position: relative;
+        }
+
+        .notif-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            width: min(360px, calc(100vw - 2rem));
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: 0 10px 28px rgba(15, 28, 51, 0.14);
+            z-index: 60;
+            overflow: hidden;
+        }
+
+        .notif-dropdown.open {
+            display: block;
+        }
+
+        .notif-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid #e8edf4;
+            background: #f8fafc;
+        }
+
+        .notif-header h3 {
+            margin: 0;
+            font-size: 0.95rem;
+            color: var(--navy);
+            font-weight: 700;
+        }
+
+        .notif-header a {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .notif-header a:hover {
+            text-decoration: underline;
+        }
+
+        .notif-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .notif-item {
+            display: block;
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #eef2f7;
+            text-decoration: none;
+            color: inherit;
+            transition: background 0.15s ease;
+        }
+
+        .notif-item:last-child {
+            border-bottom: none;
+        }
+
+        .notif-item:hover {
+            background: #f4f6f9;
+            text-decoration: none;
+        }
+
+        .notif-item .row1 {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+            align-items: flex-start;
+            margin-bottom: 0.25rem;
+        }
+
+        .notif-item .name {
+            font-size: 0.9rem;
+            font-weight: 650;
+            color: var(--text);
+        }
+
+        .notif-item .meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin: 0.15rem 0 0;
+        }
+
+        .notif-status {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.15rem 0.45rem;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .notif-status.pending {
+            background: #fff7e6;
+            color: #b78105;
+            border-color: #f0d7a0;
+        }
+
+        .notif-status.accepted {
+            background: #e8f5ee;
+            color: #1e7a46;
+            border-color: #b7e0c7;
+        }
+
+        .notif-status.rejected {
+            background: #fdf2f2;
+            color: #c0392b;
+            border-color: #f0c4c0;
+        }
+
+        .notif-empty,
+        .notif-loading {
+            padding: 1.25rem 1rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin: 0;
         }
 
         .profile-menu {
@@ -460,13 +605,24 @@
                     <h1 class="page-title">@ViewData["Title"]</h1>
                 </div>
                 <div class="header-right">
-                    <button type="button" class="icon-btn" title="Notifications" aria-label="Notifications">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <path d="M6 9a6 6 0 1 1 12 0c0 7 3 7 3 7H3s3 0 3-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                            <path d="M10 19a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        </svg>
-                        <span class="badge-dot" aria-hidden="true"></span>
-                    </button>
+                    <div class="notif-menu">
+                        <button type="button" class="icon-btn" id="notifTrigger" title="Notifications" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M6 9a6 6 0 1 1 12 0c0 7 3 7 3 7H3s3 0 3-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="M10 19a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                            <span class="badge-count" id="notifBadge" aria-hidden="true">0</span>
+                        </button>
+                        <div class="notif-dropdown" id="notifDropdown">
+                            <div class="notif-header">
+                                <h3>Notifications</h3>
+                                <a asp-controller="Admin" asp-action="Applications">View all</a>
+                            </div>
+                            <div id="notifBody">
+                                <p class="notif-loading">Loading...</p>
+                            </div>
+                        </div>
+                    </div>
 
                     <div class="profile-menu">
                         <button type="button" class="profile-trigger" id="profileTrigger" aria-haspopup="true" aria-expanded="false">
@@ -506,6 +662,12 @@
             var backdrop = document.getElementById('sidebarBackdrop');
             var profileTrigger = document.getElementById('profileTrigger');
             var profileDropdown = document.getElementById('profileDropdown');
+            var notifTrigger = document.getElementById('notifTrigger');
+            var notifDropdown = document.getElementById('notifDropdown');
+            var notifBadge = document.getElementById('notifBadge');
+            var notifBody = document.getElementById('notifBody');
+            var notificationsUrl = '@Url.Action("Notifications", "Admin")';
+            var applicationsUrl = '@Url.Action("Applications", "Admin")';
 
             if (localStorage.getItem(collapsedKey) === '1' && window.innerWidth > 900) {
                 body.classList.add('sidebar-collapsed');
@@ -513,6 +675,97 @@
 
             function isMobile() {
                 return window.innerWidth <= 900;
+            }
+
+            function closeProfile() {
+                profileDropdown.classList.remove('open');
+                profileTrigger.setAttribute('aria-expanded', 'false');
+            }
+
+            function closeNotif() {
+                notifDropdown.classList.remove('open');
+                notifTrigger.setAttribute('aria-expanded', 'false');
+            }
+
+            function escapeHtml(value) {
+                return String(value == null ? '' : value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function updateBadge(count) {
+                var n = Number(count) || 0;
+                if (n > 0) {
+                    notifBadge.textContent = n > 99 ? '99+' : String(n);
+                    notifBadge.classList.add('show');
+                    notifBadge.setAttribute('aria-hidden', 'false');
+                    notifTrigger.setAttribute('aria-label', 'Notifications, ' + n + ' pending');
+                } else {
+                    notifBadge.textContent = '0';
+                    notifBadge.classList.remove('show');
+                    notifBadge.setAttribute('aria-hidden', 'true');
+                    notifTrigger.setAttribute('aria-label', 'Notifications');
+                }
+            }
+
+            function statusClass(status) {
+                var s = (status || '').toLowerCase();
+                if (s === 'accepted') return 'accepted';
+                if (s === 'rejected') return 'rejected';
+                return 'pending';
+            }
+
+            function renderNotifications(data) {
+                updateBadge(data && data.pendingCount);
+
+                var items = (data && data.items) ? data.items : [];
+                if (!items.length) {
+                    notifBody.innerHTML = '<p class="notif-empty">No pending applications.</p>';
+                    return;
+                }
+
+                var html = '<ul class="notif-list">';
+                items.forEach(function (item) {
+                    html +=
+                        '<li>' +
+                            '<a class="notif-item" href="' + applicationsUrl + '">' +
+                                '<div class="row1">' +
+                                    '<span class="name">' + escapeHtml(item.fullName) + '</span>' +
+                                    '<span class="notif-status ' + statusClass(item.status) + '">' + escapeHtml(item.status) + '</span>' +
+                                '</div>' +
+                                '<p class="meta">ID: ' + escapeHtml(item.applicationNumber) + '</p>' +
+                                '<p class="meta">' + escapeHtml(item.createdAt) + '</p>' +
+                            '</a>' +
+                        '</li>';
+                });
+                html += '</ul>';
+                notifBody.innerHTML = html;
+            }
+
+            function loadNotifications(showLoading) {
+                if (showLoading) {
+                    notifBody.innerHTML = '<p class="notif-loading">Loading...</p>';
+                }
+
+                fetch(notificationsUrl, {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('Failed');
+                    return res.json();
+                })
+                .then(function (data) {
+                    renderNotifications(data);
+                })
+                .catch(function () {
+                    if (showLoading) {
+                        notifBody.innerHTML = '<p class="notif-empty">Unable to load notifications.</p>';
+                    }
+                });
             }
 
             toggle.addEventListener('click', function () {
@@ -531,13 +784,28 @@
 
             profileTrigger.addEventListener('click', function (e) {
                 e.stopPropagation();
+                closeNotif();
                 var open = profileDropdown.classList.toggle('open');
                 profileTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
             });
 
+            notifTrigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                closeProfile();
+                var open = notifDropdown.classList.toggle('open');
+                notifTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+                if (open) {
+                    loadNotifications(true);
+                }
+            });
+
+            notifDropdown.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+
             document.addEventListener('click', function () {
-                profileDropdown.classList.remove('open');
-                profileTrigger.setAttribute('aria-expanded', 'false');
+                closeProfile();
+                closeNotif();
             });
 
             window.addEventListener('resize', function () {
@@ -545,6 +813,11 @@
                     body.classList.remove('sidebar-open');
                 }
             });
+
+            loadNotifications(false);
+            setInterval(function () {
+                loadNotifications(false);
+            }, 30000);
         })();
     </script>
     @await RenderSectionAsync("Scripts", required: false)

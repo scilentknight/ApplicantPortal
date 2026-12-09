@@ -51,6 +51,32 @@ public class AdminController : Controller
         return View(list);
     }
 
+    /// <summary>
+    /// Returns pending count and recent applications for the header notification panel.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> Notifications()
+    {
+        var data = await _applicantService.GetNotificationDataAsync(8);
+
+        var items = data.Recent.Select(a => new
+        {
+            id = a.Id,
+            fullName = a.FullName,
+            applicationNumber = a.ApplicationNumber,
+            status = a.Status.ToString(),
+            email = a.Email,
+            createdAt = a.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy h:mm tt"),
+            createdAtIso = a.CreatedAt.ToUniversalTime().ToString("o")
+        });
+
+        return Json(new
+        {
+            pendingCount = data.PendingCount,
+            items
+        });
+    }
+
     [HttpGet]
     public async Task<IActionResult> ApplicationDetails(int id)
     {

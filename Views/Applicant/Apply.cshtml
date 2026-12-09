@@ -294,6 +294,21 @@
         transform: scale(0.96);
     }
 
+    #applicationForm.accepted-locked .form-card:not(#previousAppCard) input,
+    #applicationForm.accepted-locked .form-card:not(#previousAppCard) textarea,
+    #applicationForm.accepted-locked .form-card:not(#previousAppCard) select,
+    #applicationForm.accepted-locked .form-card:not(#previousAppCard) button,
+    #applicationForm.accepted-locked .form-actions .btn-primary,
+    #applicationForm.accepted-locked #addSupportingDoc {
+        cursor: not-allowed !important;
+    }
+
+    #applicationForm.accepted-locked .btn-primary:disabled {
+        opacity: 0.55;
+        background: #94a3b8;
+        border-color: #94a3b8;
+    }
+
     .btn-reset.is-clicked {
         animation: resetClickPulse 0.45s ease;
     }
@@ -914,7 +929,7 @@
 
         <div class="form-actions">
             <button type="reset" class="btn-reset" id="resetApplicationForm">Reset</button>
-            <button type="submit" class="btn btn-primary">Submit Application</button>
+            <button type="submit" class="btn btn-primary" id="submitApplicationBtn">Submit Application</button>
         </div>
     </form>
 </div>
@@ -954,8 +969,20 @@
             var fetchedFrontBox = document.getElementById('fetchedFrontBox');
             var fetchedBackBox = document.getElementById('fetchedBackBox');
             var fetchedSupportingList = document.getElementById('fetchedSupportingList');
+            var applicationForm = document.getElementById('applicationForm');
+            var submitApplicationBtn = document.getElementById('submitApplicationBtn');
+            var addSupportingDocBtn = document.getElementById('addSupportingDoc');
             var fetchedAppNumber = null;
+            var acceptedLocked = false;
+            var acceptedTooltip = 'Application is already Accepted';
             var prefillDocUrlBase = '@Url.Action("PrefillDocument", "Applicant")';
+
+            var lockableFieldIds = [
+                'FirstName', 'LastName', 'Email', 'ContactNumber',
+                'TemporaryAddress', 'PermanentAddress', 'SameAsTemporaryAddress',
+                'CitizenshipNumber', 'CitizenshipIssuedDate', 'IssuedDistrict',
+                'CitizenshipFrontImage', 'CitizenshipBackImage'
+            ];
 
             function syncPermanentAddress() {
                 if (sameCheckbox.checked) {
@@ -973,6 +1000,65 @@
                 existingDocsNote.hidden = !enabled;
                 frontRequiredMark.style.display = enabled ? 'none' : 'inline';
                 backRequiredMark.style.display = enabled ? 'none' : 'inline';
+            }
+
+            function setAcceptedLock(locked) {
+                acceptedLocked = !!locked;
+                applicationForm.classList.toggle('accepted-locked', acceptedLocked);
+
+                lockableFieldIds.forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (!el) return;
+
+                    if (el.type === 'checkbox' || el.type === 'file' || el.tagName === 'SELECT') {
+                        el.disabled = acceptedLocked;
+                    } else {
+                        el.readOnly = acceptedLocked;
+                        if (el.type === 'date') {
+                            el.disabled = acceptedLocked;
+                        }
+                    }
+
+                    if (acceptedLocked) {
+                        el.setAttribute('title', acceptedTooltip);
+                    } else {
+                        el.removeAttribute('title');
+                    }
+                });
+
+                if (addSupportingDocBtn) {
+                    addSupportingDocBtn.disabled = acceptedLocked;
+                    if (acceptedLocked) {
+                        addSupportingDocBtn.setAttribute('title', acceptedTooltip);
+                    } else {
+                        addSupportingDocBtn.removeAttribute('title');
+                    }
+                }
+
+                submitApplicationBtn.disabled = acceptedLocked;
+                if (acceptedLocked) {
+                    submitApplicationBtn.setAttribute('title', acceptedTooltip);
+                } else {
+                    submitApplicationBtn.removeAttribute('title');
+                }
+
+                // Keep permanent address locked when same-as-temp is checked, even after unlock.
+                if (!acceptedLocked) {
+                    syncPermanentAddress();
+                } else {
+                    permAddress.readOnly = true;
+                    sameCheckbox.disabled = true;
+                }
+
+                // Disable supporting document row controls
+                document.querySelectorAll('#supportingDocsBody input, #supportingDocsBody button').forEach(function (el) {
+                    el.disabled = acceptedLocked;
+                    if (acceptedLocked) {
+                        el.setAttribute('title', acceptedTooltip);
+                    } else if (el.getAttribute('title') === acceptedTooltip) {
+                        el.removeAttribute('title');
+                    }
+                });
             }
 
             function buildPrefillDocUrl(appNumber, type, docId) {
@@ -1103,6 +1189,7 @@
 
                 clearFetchedDocuments();
                 setKeepExisting(false);
+                setAcceptedLock(false);
             }
 
             function togglePreviousFields(fromUser) {
@@ -1116,6 +1203,7 @@
                     } else {
                         clearFetchedDocuments();
                         setKeepExisting(false);
+                        setAcceptedLock(false);
                     }
                 }
             }
@@ -1173,6 +1261,15 @@
                     showFetchedDocuments(data);
                     setKeepExisting(true);
 
+                    var isAccepted = data.status === 'Accepted';
+                    setAcceptedLock(isAccepted);
+
+                    if (isAccepted) {
+                        fetchStatus.style.color = '#b78105';
+                        fetchStatus.textContent = 'Application is already Accepted. Fields are locked and resubmission is not allowed.';
+                        return;
+                    }
+
                     var note = 'Application data and documents loaded successfully. Review the fields and upload replacements only if needed.';
                     if (data.status === 'Rejected' && data.rejectionReason) {
                         note += ' Previous rejection reason: ' + data.rejectionReason;
@@ -1190,13 +1287,25 @@
                 });
             });
 
-            sameCheckbox.addEventListener('change', syncPermanentAddress);
+            sameCheckbox.addEventListener('change', function () {
+                if (acceptedLocked) return;
+                syncPermanentAddress();
+            });
             tempAddress.addEventListener('input', function () {
+                if (acceptedLocked) return;
                 if (sameCheckbox.checked) {
                     permAddress.value = tempAddress.value;
                 }
             });
             syncPermanentAddress();
+
+            applicationForm.addEventListener('submit', function (e) {
+                if (acceptedLocked) {
+                    e.preventDefault();
+                    fetchStatus.style.color = '#b78105';
+                    fetchStatus.textContent = acceptedTooltip;
+                }
+            });
 
             function getExtension(fileName) {
                 var parts = (fileName || '').split('.');

@@ -114,6 +114,22 @@ public class ApplicantService
         return (total, pending, accepted, rejected);
     }
 
+    public async Task<(int PendingCount, List<Applicant> Recent)> GetNotificationDataAsync(int recentCount = 8)
+    {
+        var pendingQuery = _dbContext.Applicants
+            .AsNoTracking()
+            .Where(a => a.Status == ApplicationStatus.Pending);
+
+        var pendingCount = await pendingQuery.CountAsync();
+
+        var recent = await pendingQuery
+            .OrderByDescending(a => a.CreatedAt)
+            .Take(Math.Clamp(recentCount, 1, 20))
+            .ToListAsync();
+
+        return (pendingCount, recent);
+    }
+
     public async Task<List<Applicant>> GetAllApplicationsAsync()
     {
         return await _dbContext.Applicants
@@ -187,6 +203,12 @@ public class ApplicantService
             {
                 throw new InvalidOperationException(
                     "The previous Application ID was not found. Please check and try again.");
+            }
+
+            if (existing.Status == ApplicationStatus.Accepted)
+            {
+                throw new InvalidOperationException(
+                    "This application is already Accepted and cannot be resubmitted.");
             }
         }
 
